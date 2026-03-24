@@ -6,18 +6,20 @@ const { initializeTasks } = require('./src/init/dataInit');
 const tasksModel = require('./src/models/tasksModel');
 const logger = require('./src/middleware/logger');
 const { errorHandler, notFoundHandler } = require('./src/middleware/errorHandler');
+const tasksRoutes = require('./src/routes/tasksRoutes');
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Initialize in-memory tasks from JSON file
+// Load initial tasks from task.json and store in-memory
+// Note: All subsequent operations use in-memory storage only (no database)
 tasksModel.setTasks(initializeTasks());
 
 // Logging middleware
 app.use(logger);
 
 // Routes
-app.use('/tasks', require('./src/routes/tasksRoutes'));
+app.use('/tasks', tasksRoutes);
 
 // Error handling middleware
 app.use(notFoundHandler);
