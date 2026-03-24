@@ -1,13 +1,39 @@
 let tasks = [];
 
+function getNextTaskId() {
+  const usedIds = new Set(tasks.map(task => task.id));
+  let nextId = 1;
+
+  while (usedIds.has(nextId)) {
+    nextId += 1;
+  }
+
+  return nextId;
+}
+
+function parseCompletedFilter(value) {
+  if (typeof value === 'boolean') {
+    return value;
+  }
+
+  if (typeof value === 'string') {
+    const normalized = value.toLowerCase();
+    if (normalized === 'true') return true;
+    if (normalized === 'false') return false;
+  }
+
+  return undefined;
+}
+
 function setTasks(initialTasks) {
   tasks = [...initialTasks];
 }
 
 function getAllTasks(filter = {}) {
   let filtered = [...tasks];
-  if (filter.completed !== undefined) {
-    filtered = filtered.filter(task => task.completed === (filter.completed === 'true'));
+  const completedFilter = parseCompletedFilter(filter.completed);
+  if (completedFilter !== undefined) {
+    filtered = filtered.filter(task => task.completed === completedFilter);
   }
   if (filter.title) {
     filtered = filtered.filter(task => task.title.toLowerCase().includes(filter.title.toLowerCase()));
@@ -20,7 +46,7 @@ function getTaskById(id) {
 }
 
 function createTask(task) {
-  const newTask = { ...task, id: tasks.length ? Math.max(...tasks.map(t => t.id)) + 1 : 1 };
+  const newTask = { ...task, id: getNextTaskId() };
   tasks.push(newTask);
   return newTask;
 }
