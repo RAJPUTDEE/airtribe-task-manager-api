@@ -1,6 +1,15 @@
 const tasksModel = require('../models/tasksModel');
 const { validateTask } = require('../utils/validation');
 
+function parseTaskId(id) {
+  const taskId = Number(id);
+  if (!Number.isInteger(taskId) || taskId <= 0) {
+    return null;
+  }
+
+  return taskId;
+}
+
 function createTask(req, res) {
   const errors = validateTask(req.body);
   if (errors) {
@@ -33,8 +42,8 @@ function getTasks(req, res) {
 }
 
 function getTask(req, res) {
-  const taskId = Number(req.params.id);
-  if (!Number.isInteger(taskId) || taskId <= 0) {
+  const taskId = parseTaskId(req.params.id);
+  if (taskId === null) {
     return res.status(400).json({ error: 'Task id must be a positive integer' });
   }
   try {
@@ -53,8 +62,12 @@ function updateTask(req, res) {
   if (errors) {
     return res.status(400).json({ error: errors.join(', ') });
   }
+  const taskId = parseTaskId(req.params.id);
+  if (taskId === null) {
+    return res.status(400).json({ error: 'Task id must be a positive integer' });
+  }
   try {
-    const updatedTask = tasksModel.updateTask(req.params.id, req.body);
+    const updatedTask = tasksModel.updateTask(taskId, req.body);
     if (updatedTask === null) {
       return res.status(404).json({ error: 'Task not found' });
     }
@@ -68,8 +81,12 @@ function updateTask(req, res) {
 }
 
 function deleteTask(req, res) {
+  const taskId = parseTaskId(req.params.id);
+  if (taskId === null) {
+    return res.status(400).json({ error: 'Task id must be a positive integer' });
+  }
   try {
-    const deletedTask = tasksModel.deleteTask(req.params.id);
+    const deletedTask = tasksModel.deleteTask(taskId);
     if (deletedTask === null) {
       return res.status(404).json({ error: 'Task not found' });
     }

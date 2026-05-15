@@ -11,12 +11,21 @@ const tasksRoutes = require('./src/routes/tasksRoutes');
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Load initial tasks from task.json and store in-memory
-// Note: All subsequent operations use in-memory storage only (no database)
-tasksModel.setTasks(initializeTasks());
+const initialTasksPromise = initializeTasks().then((initialTasks) => {
+    tasksModel.setTasks(initialTasks);
+});
 
 // Logging middleware
 app.use(logger);
+
+app.use(async (req, res, next) => {
+    try {
+        await initialTasksPromise;
+        next();
+    } catch (error) {
+        next(error);
+    }
+});
 
 // Routes
 app.use('/tasks', tasksRoutes);
@@ -25,13 +34,13 @@ app.use('/tasks', tasksRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
 
-app.listen(port, (err) => {
-    if (err) {
-        return console.log('Something bad happened', err);
-    }
-    console.log(`Server is listening on ${port}`);
-});
-
-
+if (require.main === module) {
+    app.listen(port, (err) => {
+        if (err) {
+            return console.log('Something bad happened', err);
+        }
+        console.log(`Server is listening on ${port}`);
+    });
+}
 
 module.exports = app;

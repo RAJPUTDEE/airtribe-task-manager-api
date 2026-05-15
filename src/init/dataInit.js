@@ -1,9 +1,9 @@
-const fs = require('fs');
+const fs = require('fs/promises');
 const path = require('path');
 
-function initializeTasks() {
+async function initializeTasks() {
   try {
-    const data = fs.readFileSync(path.join(__dirname, '../../task.json'), 'utf8');
+    const data = await fs.readFile(path.join(__dirname, '../../task.json'), 'utf8');
     const parsed = JSON.parse(data);
     return parsed.tasks || [];
   } catch (error) {
